@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Gap Analysis | CareerMatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">CareerMatch</div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('jobs') }}">Explore Jobs</a>
+    </nav>
+</header>
+
+<main class="results-container">
+
+    <section class="welcome">
+        <span class="tag">PERSONALIZED CAREER DEVELOPMENT</span>
+        <h1>Your Skill Gap Analysis</h1>
+        <p>Discover which skills you should learn to improve your job opportunities.</p>
+
+        <h3>Your Current Skills</h3>
+        <div class="skill-list">
+            {% for skill in student_skills %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <h2>Priority Skills to Learn</h2>
+    <p class="subtitle">
+        Skills are prioritized using how frequently they appear as missing
+        skills and their importance in job matching.
+    </p>
+
+    {% for gap in gaps %}
+<div class="job-card skill-gap-card">
+    <h3>
+        <span class="priority-number">{{ loop.index }}</span>
+        {{ gap.skill | title }}
+    </h3>
+
+        <p>
+            Missing in <strong>{{ gap.frequency }}</strong>
+            recommended job(s).
+        </p>
+
+<div class="skill-priority-details">
+    <p>Skill importance: <strong>{{ gap.weight }}</strong></p>
+    <p>Learning priority: <strong>{{ gap.priority }}</strong></p>
+</div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>Excellent! No skill gaps found.</h2>
+        <p>Your current skills cover the requirements of your recommended jobs.</p>
+    </div>
+    {% endfor %}
+
+    <h2>Recommended Jobs</h2>
+
+    {% for job in recommendations %}
+    <div class="job-card">
+        <h3>{{ job.title }}</h3>
+        <p>{{ job.company }}</p>
+        <div class="match resume-match">{{ job.match_score }}% Match</div>
+
+        <h4>Skills to Learn</h4>
+        <div class="skill-list">
+            {% for skill in job.missing_skills %}
+                <span class="missing-tag">{{ skill }}</span>
+            {% else %}
+                <span>All required skills matched!</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <a href="{{ url_for('dashboard') }}" class="secondary-btn">
+        Back to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

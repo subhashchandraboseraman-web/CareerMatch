@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications | CareerMatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 25px;
+            color: #222;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        a { color: #3157c8; text-decoration: none; }
+        .container { max-width: 950px; margin: auto; }
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e8edff;
+            color: #3157c8;
+            font-weight: bold;
+        }
+        .message {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .empty { text-align: center; padding: 40px; }
+    </style>
+</head>
+<body class="applications-page">
+<header class="navbar">
+    <div class="logo">CareerMatch</div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('jobs') }}">Explore Jobs</a>
+    </nav>
+</header>
+
+<div class="applications-container">
+    <nav>
+        <h2>CareerMatch</h2>
+        <div>
+            <a href="{{ url_for('jobs') }}">Explore Jobs</a> |
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </div>
+    </nav>
+
+    <h1>My Applications</h1>
+    <p>Track the status of your job applications.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if applications %}
+        {% for application in applications %}
+            <div class="card application-card">
+                <h2>{{ application.title }}</h2>
+                <p><strong>Company:</strong> {{ application.company }}</p>
+                <p><strong>Location:</strong> {{ application.location }}</p>
+                <p><strong>Salary:</strong> {{ application.salary }}</p>
+                <p><strong>Applied:</strong> {{ application.applied_at }}</p>
+                <p>
+                    <strong>Application Status:</strong>
+                    <span class="status application-status status-{{ application.status|lower }}">
+    {{ application.status }}
+</span>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="card empty">
+            <h2>No applications yet</h2>
+            <p>Explore available jobs and apply to start tracking your applications.</p>
+            <a href="{{ url_for('jobs') }}">Explore Jobs</a>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

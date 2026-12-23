@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicants | CareerMatch</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 25px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        a {
+            color: #3157c8;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e8edff;
+            color: #3157c8;
+            font-weight: bold;
+        }
+
+        select, button {
+            padding: 9px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-top: 8px;
+        }
+
+        button {
+            background: #3157c8;
+            color: white;
+            cursor: pointer;
+        }
+
+        .message {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <nav>
+        <h2>CareerMatch</h2>
+
+        <div>
+            <a href="{{ url_for('recruiter_dashboard') }}">My Jobs</a> |
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </div>
+    </nav>
+
+    <h1>Job Applicants</h1>
+    <p>Review applications and manage candidate selection.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if applicants %}
+
+        {% for applicant in applicants %}
+
+            <div class="card">
+
+                <h2>{{ applicant.student_name }}</h2>
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ applicant.student_email }}
+                </p>
+
+                <p>
+                    <strong>Applied for:</strong>
+                    {{ applicant.job_title }}
+                </p>
+
+                <p>
+                    <strong>Education:</strong>
+                    {{ applicant.education or 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Skills:</strong>
+                    {{ applicant.skills or 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ applicant.location or 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Experience:</strong>
+                    {{ applicant.experience or 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Applied:</strong>
+                    {{ applicant.applied_at }}
+                </p>
+
+                <p>
+                    <strong>Current Status:</strong>
+                    <span class="status">
+                        {{ applicant.status }}
+                    </span>
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'recruiter_update_application',
+                          application_id=applicant.application_id
+                      ) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label>Update Application Status:</label>
+
+                    <select name="status" required>
+                        <option value="Pending"
+                            {% if applicant.status == 'Pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="Shortlisted"
+                            {% if applicant.status == 'Shortlisted' %}selected{% endif %}>
+                            Shortlisted
+                        </option>
+
+                        <option value="Rejected"
+                            {% if applicant.status == 'Rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                        <option value="Hired"
+                            {% if applicant.status == 'Hired' %}selected{% endif %}>
+                            Hired
+                        </option>
+                    </select>
+
+                    <button type="submit">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card empty">
+            <h2>No applicants yet</h2>
+            <p>Applicants will appear here when students apply for your jobs.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+</body>
+</html>

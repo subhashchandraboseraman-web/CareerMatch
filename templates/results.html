@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Jobs | CareerMatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="recommendation-page">
+
+<header class="navbar">
+    <div class="logo">CareerMatch</div>
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('jobs') }}">Explore Jobs</a>
+    </nav>
+</header>
+
+<main class="results-container recommendation-container">
+
+    <section class="welcome recommendation-welcome">
+        <span class="tag">PERSONALIZED RECOMMENDATIONS</span>
+        <h1>Hello, {{ name }}!</h1>
+        <p>Here are the jobs matching your skills.</p>
+
+        <div class="skill-list">
+            {% for skill in skills %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <h2>Recommended Jobs</h2>
+    <p class="subtitle">Preferred category: {{ category }}</p>
+
+    {% for job in recommendations %}
+
+    <div class="job-card recommendation-card">
+
+        <div class="job-header">
+            <div>
+                <h2>{{ job.title }}</h2>
+                <p>{{ job.company }}</p>
+            </div>
+
+            <div class="match">
+                {{ job.match_score }}%
+                <small>Match</small>
+            </div>
+        </div>
+
+        <div class="job-meta">
+            <span>📍 {{ job.location }}</span>
+            <span>💰 {{ job.salary }}</span>
+            <span>💼 {{ job.category }}</span>
+        </div>
+
+        <p>{{ job.description }}</p>
+
+        <h4>Required Skills</h4>
+        <div class="skill-list">
+            {% for skill in job.skills %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+        </div>
+
+        <h4>Matched Skills</h4>
+        <div class="skill-list">
+            {% for skill in job.matched_skills %}
+                <span class="matched-tag">{{ skill }}</span>
+            {% else %}
+                <span>No matching skills</span>
+            {% endfor %}
+        </div>
+
+        <h4>Skills to Learn</h4>
+        <div class="skill-list">
+            {% for skill in job.missing_skills %}
+                <span class="missing-tag">{{ skill }}</span>
+            {% else %}
+                <span>You have all listed required skills!</span>
+            {% endfor %}
+        </div>
+
+        <a href="{{ url_for('job_details', job_id=job.id) }}"
+           class="secondary-btn">
+            View Job Details →
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h2>No jobs found</h2>
+        <p>Try another job category or enter different skills.</p>
+    </div>
+
+    {% endfor %}
+
+    <a href="{{ url_for('home') }}" class="primary-btn">
+        Search Again
+    </a>
+
+</main>
+
+<footer>CareerMatch | Smart Job Discovery</footer>
+
+</body>
+</html>

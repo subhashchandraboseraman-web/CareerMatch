@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | CareerMatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="profile-page">
+
+<header class="navbar">
+    <div class="logo">CareerMatch</div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('home') }}">Home</a>
+        <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="nav-btn">Logout</button>
+        </form>
+    </nav>
+</header>
+
+<section class="hero profile-hero">
+    <div class="form-card profile-card">
+        <h1>My Student Profile</h1>
+
+        <p><strong>Name:</strong> {{ current_user.name }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Edit Your Information</h2>
+
+        <form method="POST" action="{{ url_for('profile') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="skills">Skills</label>
+            <textarea id="skills" name="skills" maxlength="1000"
+                placeholder="Python, SQL, HTML, CSS">{{ profile['skills'] or '' }}</textarea>
+
+            <label for="education">Education</label>
+            <input id="education" type="text" name="education"
+                maxlength="200"
+                value="{{ profile['education'] or '' }}"
+                placeholder="B.Tech Computer Science">
+
+            <label for="location">Location</label>
+            <input id="location" type="text" name="location"
+                maxlength="150"
+                value="{{ profile['location'] or '' }}"
+                placeholder="Bangalore">
+
+            <label for="experience">Experience</label>
+            <textarea id="experience" name="experience" maxlength="500"
+                placeholder="Fresher or describe your experience">{{ profile['experience'] or '' }}</textarea>
+
+            <button type="submit">Save Profile</button>
+        </form>
+
+        <hr>
+
+        <h2 class="resume-section-title">Upload Your Resume</h2>
+        <p>Upload your resume in PDF format (maximum 5 MB).</p>
+
+        <form method="POST"
+              action="{{ url_for('upload_resume') }}"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="resume">Select Resume (PDF)</label>
+            <input type="file" id="resume" name="resume"
+                   accept=".pdf,application/pdf" required>
+
+            <button type="submit">Upload and Extract Skills</button>
+        </form>
+
+        {% if profile['resume_filename'] %}
+            <p class="success">Resume uploaded successfully.</p>
+        {% endif %}
+
+        {% if profile['resume_filename'] %}
+            <hr>
+
+            <h2>Resume Intelligence</h2>
+            <p>Analyze your resume, discover matching jobs, and identify missing skills.</p>
+
+            <a href="{{ url_for('resume_analysis') }}" class="secondary-btn">
+                Analyze My Resume
+            </a>
+        {% endif %}
+
+    </div>
+</section>
+
+</body>
+</html>

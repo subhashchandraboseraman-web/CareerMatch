@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+uploads/
+*.bak
+
+README_old.md
+PROJECT_REPORT_old.md

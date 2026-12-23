@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analysis | CareerMatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">CareerMatch</div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('jobs') }}">Explore Jobs</a>
+    </nav>
+</header>
+
+<main class="results-container">
+
+    <section class="welcome">
+        <span class="tag">AI-POWERED RESUME INSIGHTS</span>
+        <h1>Your Resume Analysis</h1>
+        <p>Discover your detected skills and how well your resume matches available jobs.</p>
+
+        <h3>Skills Detected in Your Resume</h3>
+        <div class="skill-list">
+            {% for skill in analysis.resume_skills %}
+                <span class="skill-tag">{{ skill | title }}</span>
+            {% else %}
+                <p>No skills detected.</p>
+            {% endfor %}
+        </div>
+
+        <p><strong>{{ analysis.resume_skills | length }}</strong> skills detected</p>
+        <p><strong>{{ analysis.total_jobs }}</strong> active jobs analyzed</p>
+    </section>
+
+    <h2>Job Match Results</h2>
+    <p class="subtitle">
+        Jobs are ranked according to the percentage of required skills found in your resume.
+    </p>
+
+    {% for job in analysis.results %}
+    <div class="job-card resume-result-card">
+
+        <h3>{{ job.title }}</h3>
+        <p><strong>{{ job.company }}</strong></p>
+        <p>{{ job.category }} | {{ job.location }}</p>
+        <p>Salary: {{ job.salary or 'Not specified' }}</p>
+
+        <div class="match resume-match">
+            {{ job.match_percentage }}% Match
+        </div>
+
+        <h4>Matched Skills</h4>
+        <div class="skill-list">
+            {% for skill in job.matched_skills %}
+                <span class="skill-tag">{{ skill | title }}</span>
+            {% else %}
+                <span>No matching skills yet.</span>
+            {% endfor %}
+        </div>
+
+        <h4>Skills You Need to Learn</h4>
+        <div class="skill-list">
+            {% for skill in job.missing_skills %}
+                <span class="missing-tag">{{ skill | title }}</span>
+            {% else %}
+                <span>All required skills matched!</span>
+            {% endfor %}
+        </div>
+
+        <p>{{ job.description }}</p>
+
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>No active jobs available</h2>
+        <p>Please check again later.</p>
+    </div>
+    {% endfor %}
+
+    <a href="{{ url_for('profile') }}" class="secondary-btn">
+        Back to Profile
+    </a>
+
+</main>
+
+</body>
+</html>

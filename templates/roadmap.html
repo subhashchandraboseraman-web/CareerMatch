@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Roadmap | CareerMatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="roadmap-page">
+
+    <header class="navbar">
+        <div class="logo">CareerMatch</div>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('profile') }}">My Profile</a>
+            <a href="{{ url_for('jobs') }}">Explore Jobs</a>
+            <a href="{{ url_for('skill_gap') }}">Skill Gap Analysis</a>
+        </nav>
+    </header>
+
+    <main class="roadmap-container">
+
+        <section class="roadmap-heading">
+            <span class="tag">CAREER DEVELOPMENT</span>
+            <h1>Your Personalized Learning Roadmap</h1>
+            <p>Build your skills, complete learning topics and track your career growth.</p>
+        </section>
+
+        <section class="roadmap-overview">
+            <div class="overview-header">
+                <div>
+                    <h2>Overall Learning Progress</h2>
+                    <p>Keep learning and move closer to your career goals.</p>
+                </div>
+                <div class="progress-percentage">
+                    {{ overall_progress }}%
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ overall_progress }}%;">
+                </div>
+            </div>
+
+            <div class="progress-footer">
+                <span>{{ completed_total }} of {{ topic_total }} topics completed</span>
+                <span>Career development progress</span>
+            </div>
+        </section>
+
+        <div class="roadmap-section-heading">
+            <h2>Your Learning Path</h2>
+            <p>Follow the recommended schedule for each skill.</p>
+        </div>
+
+        {% for item in roadmap %}
+
+        <section class="roadmap-card">
+
+            <div class="roadmap-card-header">
+                <div>
+                    <span class="skill-number">SKILL {{ loop.index }}</span>
+                    <h3>{{ item.skill|title }}</h3>
+                </div>
+
+                <span class="priority-badge">
+                    Priority {{ item.priority }}
+                </span>
+            </div>
+
+            <div class="roadmap-meta">
+                <div class="meta-item">
+                    <span>Recommended jobs</span>
+                    <strong>{{ item.frequency }}</strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Schedule</span>
+                    <strong>Day {{ item.start_day }} - {{ item.end_day }}</strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Duration</span>
+                    <strong>{{ item.duration }} days</strong>
+                </div>
+
+                <div class="meta-item">
+                    <span>Completed</span>
+                    <strong>{{ item.completed_count }} / {{ item.topics|length }}</strong>
+                </div>
+            </div>
+
+            <div class="skill-progress-track">
+                <div class="skill-progress-fill"
+                     style="width: {{ (item.completed_count / (item.topics|length) * 100) if item.topics|length else 0 }}%;">
+                </div>
+            </div>
+
+            <div class="topics-heading">
+                <h4>Learning Topics</h4>
+                <span>{{ item.topics|length }} topics</span>
+            </div>
+
+            <div class="topic-list">
+
+                {% for topic in item.topics %}
+
+                <div class="topic-item roadmap-topic-item {% if item.progress.get(topic, false) %}topic-completed{% endif %}">
+
+                    <div class="topic-information">
+                        <span class="topic-status">
+                            {% if item.progress.get(topic, false) %}
+                                ✓
+                            {% else %}
+                                {{ loop.index }}
+                            {% endif %}
+                        </span>
+
+                        <div>
+                            <strong>{{ topic }}</strong>
+                            <small>
+                                {% if item.progress.get(topic, false) %}
+                                    Completed
+                                {% else %}
+                                    Not completed yet
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <form method="POST"
+                          action="{{ url_for('update_roadmap_progress') }}">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden" name="skill"
+                               value="{{ item.skill }}">
+
+                        <input type="hidden" name="topic"
+                               value="{{ topic }}">
+
+                        {% if item.progress.get(topic, false) %}
+                            <input type="hidden" name="completed" value="0">
+                            <button type="submit" class="topic-button pending-button">
+                                Mark Pending
+                            </button>
+                        {% else %}
+                            <input type="hidden" name="completed" value="1">
+                            <button type="submit" class="topic-button complete-button">
+                                Mark Completed
+                            </button>
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+        <div class="roadmap-back">
+            <a href="{{ url_for('skill_gap') }}">← Back to Skill Gap Analysis</a>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 CareerMatch | Build Skills. Build Your Future.</p>
+    </footer>
+
+</body>
+</html>
